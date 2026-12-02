@@ -96,9 +96,11 @@ export class PlanRequiredError extends TinyPlatesError {
   }
 }
 
-// The account used its daily or weekly requests. `retryAfter` is the number of
-// seconds until the limit frees up, at the next midnight UTC. A weekly limit
-// may still be spent then, and the next RateLimitError names the midnight after.
+// The account made too many requests this minute, or used its daily or weekly
+// requests. `window` says which. `retryAfter` is the number of seconds until
+// the limit frees up: within the minute for a minute limit, otherwise at the
+// next midnight UTC. A weekly limit may still be spent then, and the next
+// RateLimitError names the midnight after.
 export class RateLimitError extends TinyPlatesError {
   readonly code: RateLimitErrorCode
   override readonly name = 'RateLimitError'

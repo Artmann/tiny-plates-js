@@ -7,7 +7,7 @@ export type InternalErrorCode = 'internal_error'
 export type InvalidRequestErrorCode = 'invalid_parameter' | 'search_query_required'
 export type NotFoundErrorCode = 'ingredient_not_found' | 'recipe_not_found'
 export type PlanRequiredErrorCode = 'business_plan_required'
-export type RateLimitErrorCode = 'daily_limit_reached' | 'weekly_limit_reached'
+export type RateLimitErrorCode = 'daily_limit_reached' | 'minute_limit_reached' | 'weekly_limit_reached'
 export type UnexpectedResponseErrorCode = 'unexpected_response'
 
 export type ApiErrorCode =
@@ -18,7 +18,7 @@ export type ApiErrorCode =
   | PlanRequiredErrorCode
   | RateLimitErrorCode
 
-export type RateLimitWindow = 'daily' | 'weekly'
+export type RateLimitWindow = 'daily' | 'minute' | 'weekly'
 
 // A failure the API reported. `status` is the HTTP status the API uses for it.
 // `retryAfter` is the number of seconds until a rate limit frees up, from the
@@ -43,6 +43,7 @@ export const apiErrorKinds: Readonly<Record<ApiErrorCode, ApiFailureKind>> = {
   internal_error: 'internal',
   invalid_api_key: 'authentication',
   invalid_parameter: 'invalid_request',
+  minute_limit_reached: 'rate_limit',
   recipe_not_found: 'not_found',
   search_query_required: 'invalid_request',
   weekly_limit_reached: 'rate_limit',
@@ -79,7 +80,17 @@ function isApiErrorCode(value: unknown): value is ApiErrorCode {
 }
 
 export function rateLimitWindow(code: RateLimitErrorCode): RateLimitWindow {
-  return code === 'daily_limit_reached' ? 'daily' : 'weekly'
+  switch (code) {
+    case 'daily_limit_reached': {
+      return 'daily'
+    }
+    case 'minute_limit_reached': {
+      return 'minute'
+    }
+    case 'weekly_limit_reached': {
+      return 'weekly'
+    }
+  }
 }
 
 // Reads the Retry-After header. The API sends whole seconds. Anything else,
@@ -126,6 +137,7 @@ function toApiFailure(code: ApiErrorCode, message: string, retryAfter: number | 
       return { code, kind: 'plan_required', message, status: 403 }
     }
     case 'daily_limit_reached':
+    case 'minute_limit_reached':
     case 'weekly_limit_reached': {
       return { code, kind: 'rate_limit', message, retryAfter, status: 429, window: rateLimitWindow(code) }
     }

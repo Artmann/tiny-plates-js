@@ -225,6 +225,114 @@ describe('recipe', () => {
   })
 })
 
+describe('recipe nutrition', () => {
+  test('prints nutrition per serving and marks the figures that are a lower bound', async () => {
+    const nutrition = {
+      incomplete: ['fiber'],
+      perRecipe: { calories: { unit: 'kcal', value: 2480 } },
+      perServing: {
+        calories: { unit: 'kcal', value: 620.4 },
+        fat: { unit: 'g', value: 24.6 },
+        fiber: { unit: 'g', value: 2.34 },
+        protein: { unit: 'g', value: 28 },
+        sodium: { unit: 'mg', value: 812 },
+      },
+      servings: 4,
+    }
+    const { output } = await run(
+      ['recipe', 'carbonara', '--api-key', 'key'],
+      [json(200, { recipe: { ...recipe('carbonara', 'Carbonara'), nutrition, servings: { original: 'Serves 4', quantity: 4 } } })],
+    )
+
+    expect(output).toEqual([
+      'Carbonara',
+      '',
+      'Serves 4',
+      'Prep 10 min · Cook 15 min · Total 25 min',
+      '',
+      'Nutrition per serving:',
+      '  Calories  620 kcal',
+      '  Fat       25 g',
+      '  Fiber     at least 2.3 g',
+      '  Protein   28 g',
+      '  Sodium    812 mg',
+      '',
+      'Ingredients:',
+      '  - 200 g spaghetti',
+      '  - Parsley (optional)',
+      '',
+      'Steps:',
+      '  1. Boil the pasta.',
+      '  2. Add the eggs.',
+      '',
+      'Source: https://example.com/carbonara',
+    ].join('\n'))
+  })
+})
+
+describe('recipes', () => {
+  test('sends the nutrition filters and shows calories per serving', async () => {
+    const { output, requests } = await run(
+      ['recipes', '--min-protein', '30', '--max-saturated-fat', '4.5', '--nutrition', 'low-sodium', '--limit', '1', '--api-key', 'key'],
+      [json(200, {
+        pagination: { limit: 1, offset: 0, total: 1 },
+        recipes: [{
+          ...recipe('chicken-bowl', 'Chicken bowl'),
+          nutrition: { incomplete: [], perRecipe: {}, perServing: { calories: { unit: 'kcal', value: 512 } } },
+        }],
+      })],
+    )
+
+    expect(requests).toEqual([
+      { authorization: 'Bearer key', url: 'https://api.tinyplates.dev/recipes?limit=1&maxSaturatedFat=4.5&minProtein=30&nutrition=low-sodium' },
+    ])
+    expect(output).toEqual([
+      '1. Chicken bowl',
+      '   25 min · 512 kcal',
+      '   chicken-bowl',
+      '',
+      'Showing 1-1 of 1.',
+      'Run tiny-plates recipe <id> to see a recipe.',
+    ].join('\n'))
+  })
+})
+
+describe('similar', () => {
+  test('asks for recipes like one recipe and shows what they share', async () => {
+    const { output, requests } = await run(
+      ['similar', 'carbonara', '--diet', 'vegetarian', '--limit', '2', '--max-calories', '700', '--api-key', 'key'],
+      [json(200, {
+        recipes: [
+          { ...recipe('cacio-e-pepe', 'Cacio e pepe'), sharedIngredients: ['spaghetti', 'pecorino'], similarityScore: 0.81 },
+          { ...recipe('aglio-e-olio', 'Aglio e olio'), sharedIngredients: [], similarityScore: 0.62 },
+        ],
+      })],
+    )
+
+    expect(requests).toEqual([
+      { authorization: 'Bearer key', url: 'https://api.tinyplates.dev/recipes/carbonara/similar?diet=vegetarian&limit=2&maxCalories=700' },
+    ])
+    expect(output).toEqual([
+      '1. Cacio e pepe',
+      '   25 min',
+      '   Shares spaghetti, pecorino',
+      '   cacio-e-pepe',
+      '',
+      '2. Aglio e olio',
+      '   25 min',
+      '   aglio-e-olio',
+      '',
+      'Run tiny-plates recipe <id> to see a recipe.',
+    ].join('\n'))
+  })
+
+  test('says why the list can be empty', async () => {
+    const { output } = await run(['similar', 'new-recipe', '--api-key', 'key'], [json(200, { recipes: [] })])
+
+    expect(output).toEqual('No similar recipes found. A recipe that is still being processed has none yet, so try again later.')
+  })
+})
+
 describe('pantry', () => {
   test('sends the pantry and prints coverage, missing ingredients and the next page', async () => {
     const { output, requests } = await run(

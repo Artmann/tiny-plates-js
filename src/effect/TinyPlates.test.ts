@@ -115,6 +115,35 @@ describe('TinyPlates', () => {
     expect(requests).toEqual([{ authorization: 'Bearer key', url: 'https://api.tinyplates.dev/recipes/nope?servings=2' }])
   })
 
+  test('decodes recipes like one recipe, with what they share and their nutrition', async () => {
+    const { popularityScore, ...recipe } = popularRecipe('cacio-e-pepe')
+    const similarRecipe = {
+      ...recipe,
+      nutrition: { incomplete: [], perRecipe: { calories: { unit: 'kcal', value: 1200 } }, perServing: { calories: { unit: 'kcal', value: 600 } }, servings: 2 },
+      sharedIngredients: ['spaghetti', 'pecorino'],
+      similarityScore: 0.812,
+    }
+    const { fetch, requests } = mockFetch(json(200, { recipes: [similarRecipe] }))
+    const similar = Effect.flatMap(TinyPlates, (tinyPlates) => {
+      return tinyPlates.recipes.similar('carbonara', { maxCalories: 700, without: ['milk'] })
+    })
+
+    const exit = await run(similar, fetch)
+
+    expect(exit).toEqual(Exit.succeed({ recipes: [similarRecipe] }) as never)
+    expect(requests).toEqual([
+      { authorization: 'Bearer key', url: 'https://api.tinyplates.dev/recipes/carbonara/similar?maxCalories=700&without=milk' },
+    ])
+  })
+
+  test('fails with a RateLimitError for a minute limit', async () => {
+    const { fetch } = mockFetch(json(429, { error: { code: 'minute_limit_reached', message: 'Too many requests this minute.' } }, { 'retry-after': '20' }))
+
+    const exit = await run(status, fetch)
+
+    expect(failure(exit)).toMatchObject({ _tag: 'RateLimitError', code: 'minute_limit_reached', retryAfter: 20, status: 429, window: 'minute' })
+  })
+
   test('retries internal errors, then succeeds', async () => {
     const { fetch, requests } = mockFetch(json(500, internalError), json(200, health))
 

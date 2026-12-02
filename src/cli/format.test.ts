@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { formatDuration, formatPagination, formatRecipeDetails, formatSearch } from './format.ts'
+import { formatDuration, formatNutrientValue, formatNutrition, formatPagination, formatRecipeDetails, formatSearch } from './format.ts'
 import { colored } from './terminal.ts'
 
 describe('formatDuration', () => {
@@ -9,6 +9,29 @@ describe('formatDuration', () => {
       formatDuration({ seconds: 3600 }),
       formatDuration({ seconds: 4500 }),
     ]).toEqual(['5 min', '1 h', '1 h 15 min'])
+  })
+})
+
+describe('formatNutrientValue', () => {
+  test('rounds to whole numbers from 10 up and to one decimal below', () => {
+    expect([
+      formatNutrientValue({ unit: 'kcal', value: 512.6 }),
+      formatNutrientValue({ unit: 'g', value: 4.56 }),
+      formatNutrientValue({ unit: 'g', value: 3 }),
+      formatNutrientValue({ unit: 'µg', value: 0.04 }),
+    ]).toEqual(['513 kcal', '4.6 g', '3 g', '0 µg'])
+  })
+})
+
+describe('formatNutrition', () => {
+  test('falls back to the whole recipe when there is no per-serving figure', () => {
+    const nutrition = formatNutrition({ incomplete: [], perRecipe: { calories: { unit: 'kcal', value: 1800 }, salt: { unit: 'g', value: 6.2 } } })
+
+    expect(nutrition).toEqual(['Nutrition for the whole recipe:', '  Calories  1800 kcal', '  Salt      6.2 g'])
+  })
+
+  test('returns nothing when no nutrient has a figure', () => {
+    expect(formatNutrition({ incomplete: [], perRecipe: {} })).toEqual(undefined)
   })
 })
 

@@ -52,6 +52,12 @@ describe('readApiFailure', () => {
     expect(weekly).toEqual({ code: 'weekly_limit_reached', kind: 'rate_limit', message: 'Weekly limit reached.', retryAfter: undefined, status: 429, window: 'weekly' })
   })
 
+  test('reads a minute limit error', () => {
+    const failure = readApiFailure({ error: { code: 'minute_limit_reached', message: 'Too many requests this minute.' } }, { retryAfter: '20' })
+
+    expect(failure).toEqual({ code: 'minute_limit_reached', kind: 'rate_limit', message: 'Too many requests this minute.', retryAfter: 20, status: 429, window: 'minute' })
+  })
+
   test('reads a parameter error', () => {
     const failure = readApiFailure({ error: { code: 'invalid_parameter', message: 'limit must be at most 100.' } })
 

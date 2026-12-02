@@ -1,11 +1,17 @@
 import { describe, expect, test } from 'bun:test'
-import { encodePantryQuery, encodeRecipeFilters, encodeSearchQuery, encodeShoppingList } from './parameters.ts'
+import { encodePantryQuery, encodePopularQuery, encodeRecipeFilters, encodeSearchQuery, encodeShoppingList, encodeSimilarQuery } from './parameters.ts'
 
 describe('encodeRecipeFilters', () => {
   test('joins lists with commas and turns numbers into strings', () => {
     const query = encodeRecipeFilters({ cuisine: 'italian', excludeIngredients: ['peanut', 'shrimp'], limit: 20, maxTotalMinutes: 30 })
 
     expect(query).toEqual({ cuisine: 'italian', excludeIngredients: 'peanut,shrimp', limit: '20', maxTotalMinutes: '30' })
+  })
+
+  test('encodes nutrition filters, decimals included', () => {
+    const query = encodeRecipeFilters({ maxSalt: 1.5, maxSaturatedFat: 5, minProtein: 30, nutrition: 'high-fiber' })
+
+    expect(query).toEqual({ maxSalt: '1.5', maxSaturatedFat: '5', minProtein: '30', nutrition: 'high-fiber' })
   })
 
   test('leaves out filters that are not set', () => {
@@ -27,6 +33,26 @@ describe('encodeSearchQuery', () => {
     const query = encodeSearchQuery({ fields: ['title', 'ingredients'], query: 'pasta, quick' })
 
     expect(query).toEqual({ fields: 'title,ingredients', query: 'pasta, quick' })
+  })
+})
+
+describe('encodePopularQuery', () => {
+  test('encodes nutrition filters next to the page', () => {
+    const query = encodePopularQuery({ limit: 10, maxCalories: 500, minFiber: 8 })
+
+    expect(query).toEqual({ limit: '10', maxCalories: '500', minFiber: '8' })
+  })
+})
+
+describe('encodeSimilarQuery', () => {
+  test('encodes the diet, allergens, limit and nutrition filters', () => {
+    const query = encodeSimilarQuery({ diet: 'vegan', limit: 5, maxSugar: 10, without: ['peanuts', 'sesame'] })
+
+    expect(query).toEqual({ diet: 'vegan', limit: '5', maxSugar: '10', without: 'peanuts,sesame' })
+  })
+
+  test('sends nothing when nothing is set', () => {
+    expect(encodeSimilarQuery()).toEqual({})
   })
 })
 

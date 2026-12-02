@@ -1,6 +1,6 @@
 # tiny-plates
 
-The JavaScript and TypeScript client for the [Tiny Plates](https://www.tinyplates.dev) recipe API. Search recipes, cook from what's in your pantry, scale recipes, build shopping lists and look up ingredients.
+The JavaScript and TypeScript client for the [Tiny Plates](https://www.tinyplates.dev) recipe API. Search recipes, cook from what's in your pantry, scale recipes, find similar recipes, filter by nutrition, build shopping lists and look up ingredients.
 
 The package has two clients with the same methods and errors:
 
@@ -46,6 +46,7 @@ for (const result of results) {
 | `search({ query })` | Search recipes by text. | [Search recipes](https://www.tinyplates.dev/docs/api/search-recipes) |
 | `popular.list()` | The most popular recipes. | [Popular recipes](https://www.tinyplates.dev/docs/api/popular-recipes) |
 | `recipes.byId(id, { servings, units })` | One recipe, optionally scaled and converted to metric or imperial. | [Get a recipe](https://www.tinyplates.dev/docs/api/get-recipe) |
+| `recipes.similar(id, { limit })` | Recipes like this one, ranked by the ingredients they share. | [Similar recipes](https://www.tinyplates.dev/docs/api/similar-recipes) |
 | `recipes.list(filters)` | Filter every recipe by cuisine, diet, time, nutrition and more. Business plan only. | [List recipes](https://www.tinyplates.dev/docs/api/list-recipes) |
 | `pantry.list({ ingredients })` | Recipes ranked by how much of them your pantry covers. | [Cook from your pantry](https://www.tinyplates.dev/docs/api/pantry-recipes) |
 | `shoppingList.build(recipes)` | One shopping list for several recipes, with each item in a category such as produce or dairy. | [Build a shopping list](https://www.tinyplates.dev/docs/api/shopping-list) |
@@ -53,7 +54,6 @@ for (const result of results) {
 | `ingredients.resolve(names)` | Turn ingredient names, in any language, into ingredient ids. | [Resolve ingredient names](https://www.tinyplates.dev/docs/api/resolve-ingredients) |
 | `ingredients.byId(id)` | One ingredient. | [Get an ingredient](https://www.tinyplates.dev/docs/api/get-ingredient) |
 | `ingredients.pairings(id)` | Ingredients that go well with this one. | [Ingredient pairings](https://www.tinyplates.dev/docs/api/ingredient-pairings) |
-| `ingredients.list()` | Every ingredient. Business plan only. | [List ingredients](https://www.tinyplates.dev/docs/api/list-ingredients) |
 | `ingredients.vocabularies()` | The values you can filter on, such as cuisines, diets and allergens. | [Vocabularies](https://www.tinyplates.dev/docs/api/vocabularies) |
 | `status.read()` | How many recipes and sites the catalogue has. | |
 | `health.check()` | Whether the API is up. Needs no API key. | |
@@ -80,6 +80,24 @@ const { recipes } = await tinyPlates.pantry.list({
   maxMissing: 1,
   without: ['milk'],
 })
+```
+
+Find dinners with at least 30 g of protein and at most 500 kcal per serving:
+
+```ts
+const { results } = await tinyPlates.search({
+  query: 'dinner',
+  maxCalories: 500,
+  minProtein: 30,
+})
+```
+
+`search`, `popular`, `pantry`, `recipes` and `recipes.similar` all take the same nutrition filters: a `min` and `max` for calories, carbohydrates, cholesterol, fat, fiber, protein, salt, saturated fat, sodium and sugar, plus a `nutrition` preset such as `'high-protein'` or `'low-calorie'`. They compare per-serving amounts. Calories are in kcal, cholesterol and sodium in milligrams, and the rest in grams. See [Filtering](https://www.tinyplates.dev/docs/filtering).
+
+Find recipes like one you already have:
+
+```ts
+const { recipes } = await tinyPlates.recipes.similar('carbonara', { limit: 5 })
 ```
 
 Build one shopping list for two recipes:
@@ -160,14 +178,14 @@ try {
 | --- | --- | --- |
 | `AuthenticationError` | The API key is missing, wrong, expired or disabled. | No |
 | `PlanRequiredError` | The endpoint needs a business plan. | No |
-| `RateLimitError` | You have used your daily or weekly requests. `window` says which, and `retryAfter` is the number of seconds until the limit frees up. | No |
+| `RateLimitError` | You have used your requests for the minute, day or week. `window` says which, and `retryAfter` is the number of seconds until the limit frees up. | No |
 | `NotFoundError` | The recipe or ingredient doesn't exist. | No |
 | `InvalidRequestError` | A parameter is missing or invalid. The message says which. | No |
 | `InternalError` | Something failed on the Tiny Plates side. | Yes |
 | `ConnectionError` | The request timed out (`timeout`) or never reached the API (`network_error`). | Yes |
 | `UnexpectedResponseError` | The API answered with something the client doesn't recognise. | No |
 
-Internal and connection errors are retried twice, waiting 500ms and then 1s. Rate limits are not retried, because the wait can be hours. Limits reset at midnight UTC. See [Errors](https://www.tinyplates.dev/docs/errors) and [Rate limits](https://www.tinyplates.dev/docs/rate-limits) for the full list of codes and limits.
+Internal and connection errors are retried twice, waiting 500ms and then 1s. Rate limits are not retried, because the wait can be hours. The minute limit frees up at the start of the next minute, and the daily and weekly limits reset at midnight UTC. See [Errors](https://www.tinyplates.dev/docs/errors) and [Rate limits](https://www.tinyplates.dev/docs/rate-limits) for the full list of codes and limits.
 
 ## Effect client
 
@@ -246,6 +264,8 @@ tiny-plates pantry egg tomato onion --max-missing 1 --without milk
 tiny-plates shopping-list carbonara:4 caesar-salad
 tiny-plates substitutions buttermilk
 tiny-plates recipes --cuisine italian --diet vegetarian --max-total-minutes 30
+tiny-plates search soup --max-calories 400 --min-protein 20
+tiny-plates similar carbonara --limit 5
 ```
 
 Lists of recipes show the title, a line about the recipe and its id. Pass the id to `recipe` to see the whole recipe:
@@ -269,22 +289,24 @@ Run tiny-plates recipe <id> to see a recipe.
 | --- | --- | --- |
 | `login` | Sign in in your browser, instead of using an API key. | |
 | `logout` | Sign out and forget the saved sign-in. | |
-| `search <query>` | Search recipes by text. | `--fields`, `--language`, `--limit`, `--without` |
-| `popular` | The most popular recipes. | `--language`, `--limit`, `--offset` |
+| `search <query>` | Search recipes by text. | `--fields`, `--language`, `--limit`, `--without`, nutrition flags |
+| `popular` | The most popular recipes. | `--language`, `--limit`, `--offset`, nutrition flags |
 | `recipe <id>` | One recipe, with its ingredients and steps. | `--servings`, `--units metric\|imperial` |
-| `recipes` | Filter every recipe by cuisine, diet, time, nutrition and more. Business plan only. | `--category`, `--course`, `--cuisine`, `--diet`, `--equipment`, `--exclude-ingredients`, `--ingredient`, `--ingredients`, `--language`, `--limit`, `--max-calories`, `--max-cook-minutes`, `--max-sodium`, `--max-total-minutes`, `--min-fiber`, `--min-protein`, `--nutrition`, `--offset`, `--time`, `--without` |
-| `pantry <ingredients...>` | Recipes ranked by how much of them your pantry covers. | `--language`, `--limit`, `--max-missing`, `--offset`, `--no-staples`, `--without` |
+| `recipes` | Filter every recipe by cuisine, diet, time, nutrition and more. Business plan only. | `--category`, `--course`, `--cuisine`, `--diet`, `--equipment`, `--exclude-ingredients`, `--ingredient`, `--ingredients`, `--language`, `--limit`, `--max-cook-minutes`, `--max-total-minutes`, `--offset`, `--time`, `--without`, nutrition flags |
+| `pantry <ingredients...>` | Recipes ranked by how much of them your pantry covers. | `--language`, `--limit`, `--max-missing`, `--offset`, `--no-staples`, `--without`, nutrition flags |
+| `similar <id>` | Recipes like this one, ranked by the ingredients they share. | `--diet`, `--language`, `--limit`, `--without`, nutrition flags |
 | `shopping-list <recipes...>` | One shopping list for several recipes, grouped by aisle. Write `id:servings` to scale a recipe. | |
 | `substitutions <ingredients...>` | What to use instead of an ingredient. | |
 | `resolve <names...>` | Turn ingredient names, in any language, into ingredient ids. | |
 | `ingredient <id>` | One ingredient. | |
 | `pairings <id>` | Ingredients that go well with this one. | `--limit`, `--staples` |
-| `ingredients` | Every ingredient. Business plan only. | `--limit` |
 | `vocabularies` | The values you can filter on, such as cuisines, diets and allergens. | |
 | `status` | How many recipes and sites the catalogue has. | |
 | `health` | Whether the API is up. Needs no API key. | |
 
 Every command also takes `--api-key` and `--json`. Run `tiny-plates <command> --help` to see what each flag does, with examples. `vocabularies` lists the values that flags like `--cuisine`, `--diet` and `--without` accept.
+
+The nutrition flags are `--min-` and `--max-` for `calories`, `carbohydrates`, `cholesterol`, `fat`, `fiber`, `protein`, `salt`, `saturated-fat`, `sodium` and `sugar`, plus `--nutrition` for a preset such as `high-protein`. They take per-serving amounts, so `--max-saturated-fat 4.5` works.
 
 Flags that take a list, like `--without`, take comma-separated values or the flag more than once, so `--without milk,peanuts` and `--without milk --without peanuts` are the same.
 

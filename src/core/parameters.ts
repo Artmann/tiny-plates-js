@@ -3,7 +3,6 @@
 // typed here and encoded the way the API reads them.
 
 import type {
-  IngredientsListParams,
   IngredientsPairingsParams,
   IngredientsResolveParams,
   Language,
@@ -11,6 +10,7 @@ import type {
   PopularListParams,
   RecipesByIdParams,
   RecipesListParams,
+  RecipesSimilarParams,
   SearchSearchParams,
   ShoppingListBuildParams,
   SubstitutionsListParams,
@@ -24,8 +24,31 @@ export type Page = {
   readonly offset?: number
 }
 
-export type IngredientListParameters = {
-  readonly limit?: number
+// A minimum and a maximum of each nutrient, per serving. Calories are in kcal,
+// cholesterol and sodium in milligrams, and the rest in grams. A recipe without
+// a dependable figure for a nutrient doesn't match a filter on it.
+export type NutritionFilters = {
+  readonly maxCalories?: number
+  readonly maxCarbohydrates?: number
+  readonly maxCholesterol?: number
+  readonly maxFat?: number
+  readonly maxFiber?: number
+  readonly maxProtein?: number
+  readonly maxSalt?: number
+  readonly maxSaturatedFat?: number
+  readonly maxSodium?: number
+  readonly maxSugar?: number
+  readonly minCalories?: number
+  readonly minCarbohydrates?: number
+  readonly minCholesterol?: number
+  readonly minFat?: number
+  readonly minFiber?: number
+  readonly minProtein?: number
+  readonly minSalt?: number
+  readonly minSaturatedFat?: number
+  readonly minSodium?: number
+  readonly minSugar?: number
+  readonly nutrition?: NutritionPreset
 }
 
 export type PairingParameters = {
@@ -34,7 +57,7 @@ export type PairingParameters = {
   readonly staples?: boolean
 }
 
-export type PantryParameters = Page & {
+export type PantryParameters = Page & NutritionFilters & {
   // The pantry: 1 to 20 ingredient names or canonical ids, in any language.
   readonly ingredients: ReadonlyArray<string>
   readonly language?: Language
@@ -47,11 +70,11 @@ export type PantryParameters = Page & {
   readonly without?: ReadonlyArray<string>
 }
 
-export type PopularParameters = Page & {
+export type PopularParameters = Page & NutritionFilters & {
   readonly language?: Language
 }
 
-export type RecipeFilters = Page & {
+export type RecipeFilters = Page & NutritionFilters & {
   readonly category?: string
   readonly course?: string
   readonly cuisine?: string
@@ -64,13 +87,8 @@ export type RecipeFilters = Page & {
   // Recipes need all of the listed ingredient names or ids.
   readonly ingredients?: ReadonlyArray<string>
   readonly language?: Language
-  readonly maxCalories?: number
   readonly maxCookMinutes?: number
-  readonly maxSodium?: number
   readonly maxTotalMinutes?: number
-  readonly minFiber?: number
-  readonly minProtein?: number
-  readonly nutrition?: NutritionPreset
   readonly time?: string
   // Allergen features from vocabularies, such as 'milk' or 'peanuts'.
   readonly without?: ReadonlyArray<string>
@@ -82,12 +100,24 @@ export type RecipeOptions = {
   readonly units?: UnitSystem
 }
 
-export type SearchParameters = {
+export type SearchParameters = NutritionFilters & {
   // Only return these fields of each result.
   readonly fields?: ReadonlyArray<string>
   readonly language?: Language
   readonly limit?: number
   readonly query: string
+  readonly without?: ReadonlyArray<string>
+}
+
+export type SimilarParameters = NutritionFilters & {
+  // One more diet every result must suit, such as 'vegan'. Results already keep
+  // to the strictest of vegan, vegetarian and pescatarian the recipe suits.
+  readonly diet?: string
+  // Defaults to the language of the recipe.
+  readonly language?: Language
+  // 1 to 20. Defaults to 10.
+  readonly limit?: number
+  // Allergen features from vocabularies, such as 'milk' or 'peanuts'.
   readonly without?: ReadonlyArray<string>
 }
 
@@ -111,10 +141,6 @@ function encode(values: Readonly<Record<string, QueryValue>>) {
   }
 
   return query
-}
-
-export function encodeIngredientListQuery(parameters: IngredientListParameters = {}): IngredientsListParams {
-  return encode(parameters)
 }
 
 export function encodeIngredientNames(names: ReadonlyArray<string>): IngredientsResolveParams {
@@ -143,6 +169,10 @@ export function encodeRecipeOptions(options: RecipeOptions = {}): RecipesByIdPar
 
 export function encodeSearchQuery(parameters: SearchParameters): SearchSearchParams {
   return { ...encode(parameters), query: parameters.query }
+}
+
+export function encodeSimilarQuery(parameters: SimilarParameters = {}): RecipesSimilarParams {
+  return encode(parameters)
 }
 
 // The API takes `id:servings` pairs, such as `66d0a1b2:6,66d0a1b3`.

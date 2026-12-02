@@ -1,5 +1,4 @@
 import {
-  encodeIngredientListQuery,
   encodeIngredientNames,
   encodePairingQuery,
   encodePantryQuery,
@@ -8,10 +7,10 @@ import {
   encodeRecipeOptions,
   encodeSearchQuery,
   encodeShoppingList,
+  encodeSimilarQuery,
   encodeSubstitutionQuery,
 } from '../core/parameters.ts'
 import type {
-  IngredientListParameters,
   PairingParameters,
   PantryParameters,
   PopularParameters,
@@ -19,11 +18,11 @@ import type {
   RecipeOptions,
   SearchParameters,
   ShoppingListRecipe,
+  SimilarParameters,
 } from '../core/parameters.ts'
 import type {
   HealthCheck200,
   IngredientsById200,
-  IngredientsList200,
   IngredientsPairings200,
   IngredientsResolve200,
   IngredientsVocabularies200,
@@ -35,6 +34,7 @@ import type {
   Recipe,
   RecipesById200,
   RecipesList200,
+  RecipesSimilar200,
   SearchSearch200,
   ShoppingListBuild200,
   StatusRead200,
@@ -86,10 +86,6 @@ export function createClient(options: ClientOptions) {
       byId: (id: string, requestOptions?: RequestOptions) => {
         return transport.get<IngredientsById200>(path('ingredients', id), {}, requestOptions)
       },
-      // Needs a business plan.
-      list: (parameters?: IngredientListParameters, requestOptions?: RequestOptions) => {
-        return transport.get<IngredientsList200>('/ingredients', encodeIngredientListQuery(parameters), requestOptions)
-      },
       pairings: (id: string, parameters?: PairingParameters, requestOptions?: RequestOptions) => {
         return transport.get<IngredientsPairings200>(path('ingredients', id, 'pairings'), encodePairingQuery(parameters), requestOptions)
       },
@@ -135,6 +131,10 @@ export function createClient(options: ClientOptions) {
       // Needs a business plan.
       list: (filters?: RecipeFilters, requestOptions?: RequestOptions) => {
         return transport.get<RecipesList200>('/recipes', encodeRecipeFilters(filters), requestOptions)
+      },
+      // Recipes like this one, for a "you might also like" list.
+      similar: (id: string, parameters?: SimilarParameters, requestOptions?: RequestOptions) => {
+        return transport.get<RecipesSimilar200>(path('recipes', id, 'similar'), encodeSimilarQuery(parameters), requestOptions)
       },
     },
     search: (parameters: SearchParameters, requestOptions?: RequestOptions) => {
