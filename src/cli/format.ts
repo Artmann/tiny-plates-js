@@ -5,17 +5,19 @@ import type {
   Duration,
   HealthCheck200,
   IngredientsById200,
-  IngredientsList200,
   IngredientsPairings200,
   IngredientsResolve200,
   IngredientsVocabularies200,
+  NutrientValue,
   Pagination,
   PantryList200,
   PopularList200,
   Rating,
+  RecipeNutrition,
   RecipeTimes,
   RecipesById200,
   RecipesList200,
+  RecipesSimilar200,
   SearchSearch200,
   Servings,
   ShoppingItem,
@@ -56,6 +58,53 @@ export function formatDuration(duration: Duration) {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
 }
 
+// Whole numbers from 10 up, and one decimal below that, like a food label.
+export function formatNutrientValue(nutrient: NutrientValue) {
+  const value = nutrient.value >= 10 ? Math.round(nutrient.value) : Number(nutrient.value.toFixed(1))
+
+  return `${value} ${nutrient.unit}`
+}
+
+type NutrientAmounts = NonNullable<RecipeNutrition['perServing']>
+type LabelledNutrient = Exclude<keyof NutrientAmounts, 'energy' | 'micronutrients'>
+
+// In the order a nutrition label lists them.
+const nutrientLabels: ReadonlyArray<readonly [LabelledNutrient, string]> = [
+  ['calories', 'Calories'],
+  ['fat', 'Fat'],
+  ['saturatedFat', 'Saturated fat'],
+  ['carbohydrates', 'Carbohydrates'],
+  ['sugar', 'Sugar'],
+  ['fiber', 'Fiber'],
+  ['protein', 'Protein'],
+  ['salt', 'Salt'],
+  ['sodium', 'Sodium'],
+  ['cholesterol', 'Cholesterol'],
+]
+
+// Per serving when the recipe says how many it serves, otherwise for the whole
+// recipe. A nutrient some ingredient had no figure for is a lower bound.
+export function formatNutrition(nutrition: RecipeNutrition, style: Style = plain) {
+  const amounts = nutrition.perServing ?? nutrition.perRecipe
+  const rows = nutrientLabels.flatMap(([name, label]): ReadonlyArray<Row> => {
+    const nutrient = amounts[name]
+
+    if (nutrient === undefined) {
+      return []
+    }
+
+    return [[label, `${nutrition.incomplete.includes(name) ? 'at least ' : ''}${formatNutrientValue(nutrient)}`]]
+  })
+
+  if (rows.length === 0) {
+    return undefined
+  }
+
+  const heading = nutrition.perServing === undefined ? 'Nutrition for the whole recipe:' : 'Nutrition per serving:'
+
+  return [style.bold(heading), ...table(rows).map((row) => `  ${row}`)]
+}
+
 // Says which page this is and how to get the next one.
 export function formatPagination(pagination: Pagination, shown: number) {
   if (shown === 0) {
@@ -91,16 +140,6 @@ export function formatIngredient({ ingredient }: IngredientsById200) {
   )
 }
 
-export function formatIngredients({ ingredients }: IngredientsList200) {
-  if (ingredients.length === 0) {
-    return 'No ingredients found.'
-  }
-
-  return lines(table(ingredients.map((ingredient) => {
-    return [ingredient.id, `${ingredient.names.en ?? ingredient.id} (${ingredient.recipeCount} recipes)`]
-  })))
-}
-
 export function formatPairings(response: IngredientsPairings200) {
   if (response.pairings.length === 0) {
     return `No pairings found for ${response.ingredient.name}.`
@@ -121,6 +160,7 @@ type ListedRecipe = {
   readonly courses?: ReadonlyArray<string>
   readonly cuisines?: ReadonlyArray<string>
   readonly id: string
+  readonly nutrition?: RecipeNutrition
   readonly rating?: Rating
   readonly servings?: Servings
   readonly times?: RecipeTimes
@@ -147,6 +187,7 @@ function totalTime(times: RecipeTimes | undefined) {
 // One line that helps pick a recipe: where it's from, what it is, how long it
 // takes, how many it feeds and what people thought of it.
 export function formatRecipeDetails(recipe: ListedRecipe, style: Style = plain) {
+  const calories = recipe.nutrition?.perServing?.calories
   const time = totalTime(recipe.times)
 
   return [
@@ -154,6 +195,7 @@ export function formatRecipeDetails(recipe: ListedRecipe, style: Style = plain) 
     ...(recipe.courses ?? []).slice(0, 1).map(humanize),
     time === undefined ? undefined : formatDuration(time),
     recipe.servings?.quantity === undefined ? undefined : `Serves ${recipe.servings.quantity}`,
+    calories === undefined ? undefined : formatNutrientValue(calories),
     recipe.rating === undefined || recipe.rating.count === 0
       ? undefined
       : `${style.yellow('★')} ${recipe.rating.value.toFixed(1)} (${recipe.rating.count})`,
@@ -225,7 +267,8 @@ export function formatRecipe(response: RecipesById200, style: Style = plain) {
     recipe.times.cook === undefined ? undefined : `Cook ${formatDuration(recipe.times.cook)}`,
     recipe.times.total === undefined ? undefined : `Total ${formatDuration(recipe.times.total)}`,
   ].filter((time) => time !== undefined)
-  const servings = response.nutritionTotals?.servings ?? recipe.servings?.quantity
+  const servings = recipe.servings?.quantity
+  const nutrition = recipe.nutrition === undefined ? undefined : formatNutrition(recipe.nutrition, style)
 
   return lines(
     style.bold(recipe.title),
@@ -234,6 +277,7 @@ export function formatRecipe(response: RecipesById200, style: Style = plain) {
     servings === undefined ? undefined : `Serves ${servings}`,
     times.length === 0 ? undefined : times.join(style.dim(' · ')),
     '',
+    nutrition === undefined ? undefined : [...nutrition, ''],
     style.bold('Ingredients:'),
     recipe.ingredients.map((ingredient) => {
       return `  ${style.cyan('-')} ${ingredient.display}${ingredient.optional ? style.dim(' (optional)') : ''}`
@@ -265,6 +309,21 @@ export function formatSearch(response: SearchSearch200, style: Style = plain) {
   }
 
   return lines(formatRecipeList(response.results, 1, style), '', style.dim(recipeHint))
+}
+
+export function formatSimilar(response: RecipesSimilar200, style: Style = plain) {
+  if (response.recipes.length === 0) {
+    return 'No similar recipes found. A recipe that is still being processed has none yet, so try again later.'
+  }
+
+  const recipes = response.recipes.map((recipe) => {
+    return {
+      ...recipe,
+      extra: recipe.sharedIngredients.length === 0 ? undefined : `Shares ${recipe.sharedIngredients.join(', ')}`,
+    }
+  })
+
+  return lines(formatRecipeList(recipes, 1, style), '', style.dim(recipeHint))
 }
 
 function formatShoppingItem(item: ShoppingItem, style: Style) {

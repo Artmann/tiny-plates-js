@@ -1,13 +1,12 @@
 import { Config, Console, Effect, Option, Redacted } from 'effect'
 import { Argument, CliError, Command, Flag } from 'effect/cli'
-import type { ShoppingListRecipe } from '../core/parameters.ts'
+import type { NutritionFilters, ShoppingListRecipe } from '../core/parameters.ts'
 import type { TinyPlatesError } from '../effect/errors.ts'
 import { TinyPlates } from '../effect/TinyPlates.ts'
 import type { TinyPlatesService } from '../effect/TinyPlates.ts'
 import {
   formatHealth,
   formatIngredient,
-  formatIngredients,
   formatPairings,
   formatPantry,
   formatPopular,
@@ -15,6 +14,7 @@ import {
   formatResolvedIngredients,
   formatSearch,
   formatShoppingList,
+  formatSimilar,
   formatStatus,
   formatSubstitutions,
   formatVocabularies,
@@ -90,6 +90,68 @@ const offset = Flag.Int('offset').pipe(
 )
 
 const without = listFlag('without', 'Leave out recipes with these allergens, such as milk or peanuts.')
+
+function nutrientFlag(name: string, description: string) {
+  return Flag.Finite(name).pipe(Flag.withDescription(`${description} per serving.`), Flag.optional)
+}
+
+// The nutrition filters every recipe list takes. Amounts are per serving.
+const nutritionFlags = {
+  maxCalories: nutrientFlag('max-calories', 'At most this many kcal'),
+  maxCarbohydrates: nutrientFlag('max-carbohydrates', 'At most this many grams of carbohydrates'),
+  maxCholesterol: nutrientFlag('max-cholesterol', 'At most this many milligrams of cholesterol'),
+  maxFat: nutrientFlag('max-fat', 'At most this many grams of fat'),
+  maxFiber: nutrientFlag('max-fiber', 'At most this many grams of fiber'),
+  maxProtein: nutrientFlag('max-protein', 'At most this many grams of protein'),
+  maxSalt: nutrientFlag('max-salt', 'At most this many grams of salt'),
+  maxSaturatedFat: nutrientFlag('max-saturated-fat', 'At most this many grams of saturated fat'),
+  maxSodium: nutrientFlag('max-sodium', 'At most this many milligrams of sodium'),
+  maxSugar: nutrientFlag('max-sugar', 'At most this many grams of sugar'),
+  minCalories: nutrientFlag('min-calories', 'At least this many kcal'),
+  minCarbohydrates: nutrientFlag('min-carbohydrates', 'At least this many grams of carbohydrates'),
+  minCholesterol: nutrientFlag('min-cholesterol', 'At least this many milligrams of cholesterol'),
+  minFat: nutrientFlag('min-fat', 'At least this many grams of fat'),
+  minFiber: nutrientFlag('min-fiber', 'At least this many grams of fiber'),
+  minProtein: nutrientFlag('min-protein', 'At least this many grams of protein'),
+  minSalt: nutrientFlag('min-salt', 'At least this many grams of salt'),
+  minSaturatedFat: nutrientFlag('min-saturated-fat', 'At least this many grams of saturated fat'),
+  minSodium: nutrientFlag('min-sodium', 'At least this many milligrams of sodium'),
+  minSugar: nutrientFlag('min-sugar', 'At least this many grams of sugar'),
+  nutrition: Flag.Literals('nutrition', ['high-fiber', 'high-protein', 'low-calorie', 'low-sodium']).pipe(
+    Flag.withDescription('A nutrition preset.'),
+    Flag.optional,
+  ),
+}
+
+type FlagValue<Value> = Value extends Flag.Flag<infer Parsed> ? Parsed : never
+
+type NutritionInput = { readonly [Name in keyof typeof nutritionFlags]: FlagValue<(typeof nutritionFlags)[Name]> }
+
+function readNutritionFilters(input: NutritionInput): NutritionFilters {
+  return {
+    maxCalories: Option.getOrUndefined(input.maxCalories),
+    maxCarbohydrates: Option.getOrUndefined(input.maxCarbohydrates),
+    maxCholesterol: Option.getOrUndefined(input.maxCholesterol),
+    maxFat: Option.getOrUndefined(input.maxFat),
+    maxFiber: Option.getOrUndefined(input.maxFiber),
+    maxProtein: Option.getOrUndefined(input.maxProtein),
+    maxSalt: Option.getOrUndefined(input.maxSalt),
+    maxSaturatedFat: Option.getOrUndefined(input.maxSaturatedFat),
+    maxSodium: Option.getOrUndefined(input.maxSodium),
+    maxSugar: Option.getOrUndefined(input.maxSugar),
+    minCalories: Option.getOrUndefined(input.minCalories),
+    minCarbohydrates: Option.getOrUndefined(input.minCarbohydrates),
+    minCholesterol: Option.getOrUndefined(input.minCholesterol),
+    minFat: Option.getOrUndefined(input.minFat),
+    minFiber: Option.getOrUndefined(input.minFiber),
+    minProtein: Option.getOrUndefined(input.minProtein),
+    minSalt: Option.getOrUndefined(input.minSalt),
+    minSaturatedFat: Option.getOrUndefined(input.minSaturatedFat),
+    minSodium: Option.getOrUndefined(input.minSodium),
+    minSugar: Option.getOrUndefined(input.minSugar),
+    nutrition: Option.getOrUndefined(input.nutrition),
+  }
+}
 
 // Runs one request with the client and prints the response, as JSON or as
 // text. API failures become errors with the API's message, which says what to
@@ -168,12 +230,6 @@ const ingredient = Command.make('ingredient', {
   Command.withExamples([{ command: 'tiny-plates ingredient buttermilk', description: 'Look up buttermilk' }]),
 )
 
-const ingredients = Command.make('ingredients', { limit }, ({ limit }) => {
-  return request((client) => client.ingredients.list({ limit: Option.getOrUndefined(limit) }), formatIngredients)
-}).pipe(
-  Command.withDescription('List every ingredient. Needs a business plan.'),
-)
-
 const login = Command.make('login', {}, Effect.fnUntraced(function* () {
   const path = yield* signIn.pipe(Effect.mapError(toUserError))
 
@@ -215,6 +271,7 @@ const pantry = Command.make('pantry', {
     Flag.withDescription('How many ingredients a recipe may need that you don\'t have. 0 shows only what you can cook now.'),
     Flag.optional,
   ),
+  ...nutritionFlags,
   offset,
   staples: Flag.Boolean('staples').pipe(
     Flag.withDescription('Count salt, pepper, water, oil, sugar and flour as in the kitchen. Turn off with --no-staples.'),
@@ -224,6 +281,7 @@ const pantry = Command.make('pantry', {
 }, (input) => {
   return request((client) => {
     return client.pantry.list({
+      ...readNutritionFilters(input),
       ingredients: splitList(input.ingredients),
       language: Option.getOrUndefined(input.language),
       limit: Option.getOrUndefined(input.limit),
@@ -238,12 +296,14 @@ const pantry = Command.make('pantry', {
   Command.withExamples([
     { command: 'tiny-plates pantry egg tomato onion --max-missing 1', description: 'Recipes missing at most one ingredient' },
     { command: 'tiny-plates pantry egg tomato --without milk', description: 'Recipes without milk' },
+    { command: 'tiny-plates pantry chicken rice --min-protein 30', description: 'Recipes with at least 30 g of protein per serving' },
   ]),
 )
 
-const popular = Command.make('popular', { language, limit, offset }, (input) => {
+const popular = Command.make('popular', { language, limit, ...nutritionFlags, offset }, (input) => {
   return request((client) => {
     return client.popular.list({
+      ...readNutritionFilters(input),
       language: Option.getOrUndefined(input.language),
       limit: Option.getOrUndefined(input.limit),
       offset: Option.getOrUndefined(input.offset),
@@ -251,6 +311,7 @@ const popular = Command.make('popular', { language, limit, offset }, (input) => 
   }, formatPopular)
 }).pipe(
   Command.withDescription('List the most popular recipes.'),
+  Command.withExamples([{ command: 'tiny-plates popular --nutrition low-calorie', description: 'Popular low-calorie recipes' }]),
 )
 
 const recipe = Command.make('recipe', {
@@ -283,22 +344,16 @@ const recipes = Command.make('recipes', {
   ingredients: listFlag('ingredients', 'Only recipes with all of these ingredients.'),
   language,
   limit,
-  maxCalories: Flag.Int('max-calories').pipe(Flag.withDescription('At most this many calories per serving.'), Flag.optional),
   maxCookMinutes: Flag.Int('max-cook-minutes').pipe(Flag.withDescription('At most this many minutes of cooking.'), Flag.optional),
-  maxSodium: Flag.Int('max-sodium').pipe(Flag.withDescription('At most this many milligrams of sodium per serving.'), Flag.optional),
   maxTotalMinutes: Flag.Int('max-total-minutes').pipe(Flag.withDescription('At most this many minutes in total.'), Flag.optional),
-  minFiber: Flag.Int('min-fiber').pipe(Flag.withDescription('At least this many grams of fiber per serving.'), Flag.optional),
-  minProtein: Flag.Int('min-protein').pipe(Flag.withDescription('At least this many grams of protein per serving.'), Flag.optional),
-  nutrition: Flag.Literals('nutrition', ['high-fiber', 'high-protein', 'low-calorie', 'low-sodium']).pipe(
-    Flag.withDescription('A nutrition preset.'),
-    Flag.optional,
-  ),
+  ...nutritionFlags,
   offset,
   time: Flag.String('time').pipe(Flag.withDescription('A time bucket, such as quick.'), Flag.optional),
   without,
 }, (input) => {
   return request((client) => {
     return client.recipes.list({
+      ...readNutritionFilters(input),
       category: Option.getOrUndefined(input.category),
       course: Option.getOrUndefined(input.course),
       cuisine: Option.getOrUndefined(input.cuisine),
@@ -309,13 +364,8 @@ const recipes = Command.make('recipes', {
       ingredients: optionalList(input.ingredients),
       language: Option.getOrUndefined(input.language),
       limit: Option.getOrUndefined(input.limit),
-      maxCalories: Option.getOrUndefined(input.maxCalories),
       maxCookMinutes: Option.getOrUndefined(input.maxCookMinutes),
-      maxSodium: Option.getOrUndefined(input.maxSodium),
       maxTotalMinutes: Option.getOrUndefined(input.maxTotalMinutes),
-      minFiber: Option.getOrUndefined(input.minFiber),
-      minProtein: Option.getOrUndefined(input.minProtein),
-      nutrition: Option.getOrUndefined(input.nutrition),
       offset: Option.getOrUndefined(input.offset),
       time: Option.getOrUndefined(input.time),
       without: optionalList(input.without),
@@ -323,7 +373,10 @@ const recipes = Command.make('recipes', {
   }, formatPopular)
 }).pipe(
   Command.withDescription('Filter every recipe by cuisine, diet, time, nutrition and more. Needs a business plan.'),
-  Command.withExamples([{ command: 'tiny-plates recipes --cuisine italian --diet vegetarian --max-total-minutes 30', description: 'Quick vegetarian Italian recipes' }]),
+  Command.withExamples([
+    { command: 'tiny-plates recipes --cuisine italian --diet vegetarian --max-total-minutes 30', description: 'Quick vegetarian Italian recipes' },
+    { command: 'tiny-plates recipes --min-protein 30 --max-saturated-fat 5', description: 'High in protein and low in saturated fat' },
+  ]),
 )
 
 const resolve = Command.make('resolve', {
@@ -342,6 +395,7 @@ const search = Command.make('search', {
   fields: listFlag('fields', 'Only return these fields of each result. Most useful with --json.'),
   language,
   limit,
+  ...nutritionFlags,
   query: Argument.String('query').pipe(
     Argument.withDescription('What to search for.'),
     Argument.variadic({ min: 1 }),
@@ -350,6 +404,7 @@ const search = Command.make('search', {
 }, (input) => {
   return request((client) => {
     return client.search({
+      ...readNutritionFilters(input),
       fields: optionalList(input.fields),
       language: Option.getOrUndefined(input.language),
       limit: Option.getOrUndefined(input.limit),
@@ -362,6 +417,7 @@ const search = Command.make('search', {
   Command.withExamples([
     { command: 'tiny-plates search carbonara', description: 'Search for carbonara' },
     { command: 'tiny-plates search chocolate cake --without eggs --limit 5', description: 'Five egg-free chocolate cakes' },
+    { command: 'tiny-plates search soup --max-calories 400', description: 'Soups with at most 400 kcal per serving' },
   ]),
 )
 
@@ -389,6 +445,37 @@ const shoppingList = Command.make('shopping-list', {
 })).pipe(
   Command.withDescription('Build one shopping list for several recipes, grouped by aisle.'),
   Command.withExamples([{ command: 'tiny-plates shopping-list carbonara:4 caesar-salad', description: 'Carbonara for four and a Caesar salad' }]),
+)
+
+const similar = Command.make('similar', {
+  diet: Flag.String('diet').pipe(Flag.withDescription('Only recipes that also suit this diet, such as vegan.'), Flag.optional),
+  id: Argument.String('id').pipe(Argument.withDescription('A recipe id, from search or popular.')),
+  language: Flag.String('language').pipe(
+    Flag.withDescription('A language code, such as en or sv. Defaults to the language of the recipe.'),
+    Flag.optional,
+  ),
+  limit: Flag.Int('limit').pipe(
+    Flag.withDescription('How many recipes to return, from 1 to 20. Defaults to 10.'),
+    Flag.optional,
+  ),
+  ...nutritionFlags,
+  without,
+}, (input) => {
+  return request((client) => {
+    return client.recipes.similar(input.id, {
+      ...readNutritionFilters(input),
+      diet: Option.getOrUndefined(input.diet),
+      language: Option.getOrUndefined(input.language),
+      limit: Option.getOrUndefined(input.limit),
+      without: optionalList(input.without),
+    })
+  }, formatSimilar)
+}).pipe(
+  Command.withDescription('Show recipes like this one, closest first.'),
+  Command.withExamples([
+    { command: 'tiny-plates similar carbonara', description: 'Recipes like carbonara' },
+    { command: 'tiny-plates similar carbonara --diet vegetarian --limit 5', description: 'Five vegetarian recipes like carbonara' },
+  ]),
 )
 
 const status = Command.make('status', {}, () => {
@@ -419,7 +506,6 @@ export const cli = tinyPlates.pipe(
   Command.withSubcommands([
     health,
     ingredient,
-    ingredients,
     login,
     logout,
     pairings,
@@ -430,6 +516,7 @@ export const cli = tinyPlates.pipe(
     resolve,
     search,
     shoppingList,
+    similar,
     status,
     substitutions,
     vocabularies,

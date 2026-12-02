@@ -44,15 +44,17 @@ export class PlanRequiredError extends Schema.TaggedError<PlanRequiredError>()('
   status: Schema.Literal(403),
 }) {}
 
-// The account used its daily or weekly requests. `retryAfter` is the number of
-// seconds until the limit frees up, at the next midnight UTC. A weekly limit
-// may still be spent then, and the next RateLimitError names the midnight after.
+// The account made too many requests this minute, or used its daily or weekly
+// requests. `window` says which. `retryAfter` is the number of seconds until
+// the limit frees up: within the minute for a minute limit, otherwise at the
+// next midnight UTC. A weekly limit may still be spent then, and the next
+// RateLimitError names the midnight after.
 export class RateLimitError extends Schema.TaggedError<RateLimitError>()('RateLimitError', {
-  code: Schema.Literals(['daily_limit_reached', 'weekly_limit_reached']),
+  code: Schema.Literals(['daily_limit_reached', 'minute_limit_reached', 'weekly_limit_reached']),
   message: Schema.String,
   retryAfter: Schema.UndefinedOr(Schema.Number),
   status: Schema.Literal(429),
-  window: Schema.Literals(['daily', 'weekly']),
+  window: Schema.Literals(['daily', 'minute', 'weekly']),
 }) {}
 
 // Tiny Plates answered with something the client doesn't recognise.

@@ -81,6 +81,19 @@ describe('createClient', () => {
     expect(requests).toEqual([{ authorization: 'Bearer key', url: 'http://localhost:3000/ingredients/a%2Fb/pairings?limit=5' }])
   })
 
+  test('asks for recipes like one recipe, with its filters', async () => {
+    const similar = { recipes: [] }
+    const { fetch, requests } = mockFetch(json(200, similar))
+    const client = createClient({ apiKey: 'key', fetch })
+
+    const result = await client.recipes.similar('carbonara', { diet: 'vegetarian', limit: 5, minProtein: 20 })
+
+    expect(result).toEqual(similar)
+    expect(requests).toEqual([
+      { authorization: 'Bearer key', url: 'https://api.tinyplates.dev/recipes/carbonara/similar?diet=vegetarian&limit=5&minProtein=20' },
+    ])
+  })
+
   test('throws a NotFoundError for a missing recipe', async () => {
     const { fetch } = mockFetch(json(404, { error: { code: 'recipe_not_found', message: 'No recipe has the id "nope".' } }))
     const client = createClient({ apiKey: 'key', fetch })

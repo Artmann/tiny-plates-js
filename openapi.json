@@ -99,6 +99,174 @@
             "required": false
           },
           {
+            "name": "maxCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "nutrition",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
             "name": "offset",
             "in": "query",
             "schema": {
@@ -213,6 +381,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -220,6 +389,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -255,7 +427,7 @@
             }
           }
         },
-        "description": "What you can cook from what you have. `ingredients` is the pantry: 1 to 20 comma-separated ingredient names or canonical ids. A name can be in any language the recipes are in, so \"kyckling\" works as well as \"chicken\", and a food covers its cuts and kinds: \"chicken\" covers chicken breast and \"onion\" covers red onion, but not chicken broth or onion powder. Only recipes that use at least one of them are returned, best covered first, and each carries the pantry ingredients it uses and the ingredients you are missing. Salt, pepper, water, oil, sugar and flour are taken as already in the kitchen: they are reported in `assumedIngredients` and left out of the coverage and of `missingIngredients`. Send `staples=false` to count them as ingredients you need. `maxMissing` narrows the results to recipes you are short no more than that many ingredients for — `maxMissing=0` is what you can cook right now. `without` leaves out recipes that contain any of the listed allergen features from /vocabularies, such as \"milk,peanuts\"; it is informational, not medical advice.",
+        "description": "What you can cook from what you have. `ingredients` is the pantry: 1 to 20 comma-separated ingredient names or canonical ids. A name can be in any language the recipes are in, so \"kyckling\" works as well as \"chicken\", and a food covers its cuts and kinds: \"chicken\" covers chicken breast and \"onion\" covers red onion, but not chicken broth or onion powder. Only recipes that use at least one of them are returned, best covered first, and each carries the pantry ingredients it uses and the ingredients you are missing. Salt, pepper, water, oil, sugar and flour are taken as already in the kitchen: they are reported in `assumedIngredients` and left out of the coverage and of `missingIngredients`. Send `staples=false` to count them as ingredients you need. `maxMissing` narrows the results to recipes you are short no more than that many ingredients for — `maxMissing=0` is what you can cook right now. `without` leaves out recipes that contain any of the listed allergen features from /vocabularies, such as \"milk,peanuts\"; it is informational, not medical advice. Takes the nutrition filters of /recipes: the `nutrition` presets and a minimum and a maximum of each nutrient per serving, such as `minProtein` and `maxSaturatedFat`.",
         "summary": "Rank recipes by how much of them your pantry covers."
       }
     },
@@ -276,6 +448,174 @@
           },
           {
             "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "nutrition",
             "in": "query",
             "schema": {
               "type": "string"
@@ -315,6 +655,16 @@
                     }
                   },
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidParameterError"
                 }
               }
             }
@@ -371,6 +721,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -378,6 +729,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -413,7 +767,7 @@
             }
           }
         },
-        "description": "The most popular recipes first. Ranking favours recipes that are both well rated and rated by a lot of people, so a single five-star review will not outrank a long-standing favourite."
+        "description": "The most popular recipes first. Ranking favours recipes that are both well rated and rated by a lot of people, so a single five-star review will not outrank a long-standing favourite. Only the first 100 recipes can be paged to: `offset` takes 0 to 99, and `pagination.total` counts at most 100. Takes the nutrition filters of /recipes: the `nutrition` presets and a minimum and a maximum of each nutrient per serving, such as `minProtein` and `maxSaturatedFat`."
       }
     },
     "/recipes": {
@@ -504,6 +858,22 @@
             "required": false
           },
           {
+            "name": "maxCookMinutes",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxTotalMinutes",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
             "name": "maxCalories",
             "in": "query",
             "schema": {
@@ -512,7 +882,55 @@
             "required": false
           },
           {
-            "name": "maxCookMinutes",
+            "name": "maxCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSaturatedFat",
             "in": "query",
             "schema": {
               "type": "string"
@@ -528,7 +946,39 @@
             "required": false
           },
           {
-            "name": "maxTotalMinutes",
+            "name": "maxSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFat",
             "in": "query",
             "schema": {
               "type": "string"
@@ -545,6 +995,38 @@
           },
           {
             "name": "minProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSugar",
             "in": "query",
             "schema": {
               "type": "string"
@@ -684,6 +1166,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -691,6 +1174,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -726,7 +1212,7 @@
             }
           }
         },
-        "description": "Requires a business plan. Paginated list of recipes, newest first. Filter by `cuisine`, `course`, `category`, `diet`, `equipment` (all listed equipment), `ingredient` (a canonical ingredient id such as \"chicken-thigh\"), `ingredients` (all required names or IDs), `language`, `maxCookMinutes`, `maxTotalMinutes`, `time`, `maxCalories`, `maxSodium`, `minFiber`, `minProtein`, `nutrition` (presets: high-fiber, high-protein, low-calorie, low-sodium) and `without` (allergen features a recipe must not contain, such as \"milk,peanuts\"; informational, not medical advice). The nutrition filters read the per-serving figures a recipe was published with; a recipe without them does not match. Allowed values for the closed vocabularies come from /vocabularies.",
+        "description": "Requires a business plan. Paginated list of recipes, newest first. Filter by `cuisine`, `course`, `category`, `diet`, `equipment` (all listed equipment), `ingredient` (a canonical ingredient id such as \"chicken-thigh\"), `ingredients` (all required names or IDs), `language`, `maxCookMinutes`, `maxTotalMinutes`, `time`, `nutrition` (presets: high-fiber, high-protein, low-calorie, low-sodium), a minimum and a maximum of each nutrient per serving (`min` or `max` and then `Calories`, `Carbohydrates`, `Cholesterol`, `Fat`, `Fiber`, `Protein`, `Salt`, `SaturatedFat`, `Sodium` or `Sugar`, such as `minProtein` and `maxSaturatedFat`) and `without` (allergen features a recipe must not contain, such as \"milk,peanuts\"; informational, not medical advice). A recipe without a dependable figure for the nutrient does not match a nutrition filter. Allowed values for the closed vocabularies come from /vocabularies.",
         "summary": "Filter recipes by classification, ingredients, cooking time, total-time presets and per-serving nutrition."
       }
     },
@@ -797,9 +1283,6 @@
                         }
                       },
                       "additionalProperties": false
-                    },
-                    "nutritionTotals": {
-                      "$ref": "#/components/schemas/NutritionTotals"
                     },
                     "recipe": {
                       "$ref": "#/components/schemas/Recipe"
@@ -882,6 +1365,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -889,6 +1373,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -924,7 +1411,369 @@
             }
           }
         },
-        "description": "Retrieve a single recipe by its id. `servings` rewrites every quantity for that many servings: ranges scale with them, an ingredient with no quantity is left alone, and `original` still holds the line the source published. Per-serving nutrition does not change, because more servings of the same food is the same plate. `units` rewrites the recipe in metric or imperial units, converting oven temperatures too and weighing a volume when the density of the ingredient is known; a volume it cannot weigh keeps the unit the source wrote it in and is named in `conversion.unweighed`. Amounts are rounded once, at the end, the way a cook would write them: grams and millilitres to a step a scale can read, spoons and cups to the fractions they are marked in, and countable things such as cloves to halves."
+        "description": "Retrieve a single recipe by its id. `servings` rewrites every quantity for that many servings: ranges scale with them, an ingredient with no quantity is left alone, and `original` still holds the line the source published. `nutrition.perRecipe` scales with them; per-serving and per-100 g nutrition do not change, because more servings of the same food is the same plate. `units` rewrites the recipe in metric or imperial units, converting oven temperatures too and weighing a volume when the density of the ingredient is known; a volume it cannot weigh keeps the unit the source wrote it in and is named in `conversion.unweighed`. Amounts are rounded once, at the end, the way a cook would write them: grams and millilitres to a step a scale can read, spoons and cups to the fractions they are marked in, and countable things such as cloves to halves."
+      }
+    },
+    "/recipes/{id}/similar": {
+      "get": {
+        "tags": [
+          "recipes"
+        ],
+        "operationId": "recipes.similar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "diet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "nutrition",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "recipes"
+                  ],
+                  "properties": {
+                    "recipes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SimilarRecipe"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidParameterError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ApiKeyDisabledError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "discriminator": {
+                        "mapping": {
+                          "api_key_disabled": "#/components/schemas/ApiKeyDisabledErrorDetail",
+                          "api_key_expired": "#/components/schemas/ApiKeyExpiredErrorDetail",
+                          "api_key_required": "#/components/schemas/ApiKeyRequiredErrorDetail",
+                          "invalid_api_key": "#/components/schemas/InvalidApiKeyErrorDetail"
+                        },
+                        "propertyName": "code"
+                      },
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/ApiKeyDisabledErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ApiKeyExpiredErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ApiKeyRequiredErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/InvalidApiKeyErrorDetail"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RecipeNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeNotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "DailyLimitReachedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "discriminator": {
+                        "mapping": {
+                          "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
+                          "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
+                        },
+                        "propertyName": "code"
+                      },
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the limit frees up, at the next midnight UTC. A weekly limit may still be spent then; the next 429 names the following midnight.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Recipes like this one, for a \"you might also like\" list next to a recipe. Candidates come from the meaning of the recipe and are ranked on that, the ingredients the two share (a rare ingredient counts for more than garlic), cuisine, technique, total time and rating. The list is picked for variety, so it does not fill up with copies of one dish, and a recipe with the same title is left out. A result is served in the same course, and keeps to the strictest of vegan, vegetarian and pescatarian that the recipe suits. `diet` adds one more diet every result must suit, and `without` leaves out allergen features, such as \"milk,peanuts\" (informational, not medical advice). `language` defaults to the language of the recipe. `limit` takes 1 to 20 and defaults to 10. A recipe still being processed has no similar recipes yet and returns an empty list. Takes the nutrition filters of /recipes: the `nutrition` presets and a minimum and a maximum of each nutrient per serving, such as `minProtein` and `maxSaturatedFat`, read from the figures calculated from the ingredients of a recipe.",
+        "summary": "Recipes like this one, ranked on meaning, shared ingredients and cooking, and picked for variety."
       }
     },
     "/": {
@@ -993,6 +1842,174 @@
           },
           {
             "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "maxSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCalories",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCarbohydrates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minCholesterol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minFiber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minProtein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSalt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSaturatedFat",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSodium",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "minSugar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "nutrition",
             "in": "query",
             "schema": {
               "type": "string"
@@ -1117,6 +2134,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -1124,6 +2142,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -1159,7 +2180,7 @@
             }
           }
         },
-        "description": "Search recipes by name, ingredients and description. Matches on meaning as well as wording, so a search for \"creamy pasta\" also finds carbonara. Use the \"fields\" parameter to return only the fields you need."
+        "description": "Search recipes by name, ingredients and description. Matches on meaning as well as wording, so a search for \"creamy pasta\" also finds carbonara. Use the \"fields\" parameter to return only the fields you need. Takes the nutrition filters of /recipes: the `nutrition` presets and a minimum and a maximum of each nutrient per serving, such as `minProtein` and `maxSaturatedFat`."
       }
     },
     "/shopping-list": {
@@ -1288,6 +2309,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -1295,6 +2317,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -1332,163 +2357,6 @@
         },
         "description": "One shopping list for several recipes. `recipes` is a comma-separated list of recipe ids, each optionally followed by a colon and the servings to cook — `66d0a1b2c3d4e5f6a7b8c9d0:6,66d0a1b2c3d4e5f6a7b8c9d1`. Quantities are scaled to those servings and then added up wherever they can be: grams to grams, cloves to cloves. Amounts that cannot be added, such as two cloves of garlic and 10 g of garlic, stay separate lines.",
         "summary": "Consolidate several recipes into one list, grouped by aisle."
-      }
-    },
-    "/ingredients": {
-      "get": {
-        "tags": [
-          "ingredients"
-        ],
-        "operationId": "ingredients.list",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "required": false
-          }
-        ],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "ingredients"
-                  ],
-                  "properties": {
-                    "ingredients": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Ingredient"
-                      }
-                    }
-                  },
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request did not match the expected schema",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidParameterError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "ApiKeyDisabledError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "error": {
-                      "discriminator": {
-                        "mapping": {
-                          "api_key_disabled": "#/components/schemas/ApiKeyDisabledErrorDetail",
-                          "api_key_expired": "#/components/schemas/ApiKeyExpiredErrorDetail",
-                          "api_key_required": "#/components/schemas/ApiKeyRequiredErrorDetail",
-                          "invalid_api_key": "#/components/schemas/InvalidApiKeyErrorDetail"
-                        },
-                        "propertyName": "code"
-                      },
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/ApiKeyDisabledErrorDetail"
-                        },
-                        {
-                          "$ref": "#/components/schemas/ApiKeyExpiredErrorDetail"
-                        },
-                        {
-                          "$ref": "#/components/schemas/ApiKeyRequiredErrorDetail"
-                        },
-                        {
-                          "$ref": "#/components/schemas/InvalidApiKeyErrorDetail"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "BusinessPlanRequiredError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BusinessPlanRequiredError"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "DailyLimitReachedError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "error": {
-                      "discriminator": {
-                        "mapping": {
-                          "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
-                          "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
-                        },
-                        "propertyName": "code"
-                      },
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
-                        },
-                        {
-                          "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds until the limit frees up, at the next midnight UTC. A weekly limit may still be spent then; the next 429 names the following midnight.",
-                "schema": {
-                  "minimum": 1,
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "InternalError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalError"
-                }
-              }
-            }
-          }
-        },
-        "description": "Requires a business plan. The canonical ingredient vocabulary, most used first. Use an id as the `ingredient` filter of /recipes."
       }
     },
     "/ingredients/resolve": {
@@ -1601,6 +2469,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -1608,6 +2477,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -1746,6 +2618,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -1753,6 +2626,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -1944,6 +2820,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -1951,6 +2828,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -2122,6 +3002,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -2129,6 +3010,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -2255,6 +3139,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -2262,6 +3147,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -2426,6 +3314,7 @@
                       "discriminator": {
                         "mapping": {
                           "daily_limit_reached": "#/components/schemas/DailyLimitReachedErrorDetail",
+                          "minute_limit_reached": "#/components/schemas/MinuteLimitReachedErrorDetail",
                           "weekly_limit_reached": "#/components/schemas/WeeklyLimitReachedErrorDetail"
                         },
                         "propertyName": "code"
@@ -2433,6 +3322,9 @@
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/DailyLimitReachedErrorDetail"
+                        },
+                        {
+                          "$ref": "#/components/schemas/MinuteLimitReachedErrorDetail"
                         },
                         {
                           "$ref": "#/components/schemas/WeeklyLimitReachedErrorDetail"
@@ -2590,9 +3482,6 @@
               "$ref": "#/components/schemas/NonEmptyTrimmedString"
             }
           },
-          "nutrition": {
-            "$ref": "#/components/schemas/Nutrition"
-          },
           "rating": {
             "$ref": "#/components/schemas/Rating"
           },
@@ -2644,6 +3533,9 @@
             "items": {
               "$ref": "#/components/schemas/RecipeIngredient"
             }
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/RecipeNutrition"
           },
           "tags": {
             "type": "array",
@@ -3020,120 +3912,6 @@
         },
         "additionalProperties": false
       },
-      "Nutrition": {
-        "type": "object",
-        "required": [
-          "basis",
-          "source"
-        ],
-        "properties": {
-          "basis": {
-            "type": "object",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "description": {
-                "$ref": "#/components/schemas/NonEmptyTrimmedString"
-              },
-              "servings": {
-                "$ref": "#/components/schemas/Positive"
-              },
-              "type": {
-                "type": "string",
-                "enum": [
-                  "100g",
-                  "recipe",
-                  "serving"
-                ]
-              }
-            },
-            "additionalProperties": false
-          },
-          "calories": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "carbohydrates": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "cholesterol": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "fat": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "fiber": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "micronutrients": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/components/schemas/Slug"
-            },
-            "additionalProperties": {
-              "$ref": "#/components/schemas/NutrientValue"
-            }
-          },
-          "protein": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "saturatedFat": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "sodium": {
-            "$ref": "#/components/schemas/NutrientValue"
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "calculated",
-              "provided"
-            ]
-          },
-          "sugar": {
-            "$ref": "#/components/schemas/NutrientValue"
-          }
-        },
-        "additionalProperties": false
-      },
-      "Positive": {
-        "type": "number",
-        "description": "a positive number",
-        "title": "positive",
-        "exclusiveMinimum": 0
-      },
-      "NutrientValue": {
-        "type": "object",
-        "required": [
-          "unit",
-          "value"
-        ],
-        "properties": {
-          "unit": {
-            "$ref": "#/components/schemas/NutrientUnit"
-          },
-          "value": {
-            "$ref": "#/components/schemas/NonNegative"
-          }
-        },
-        "additionalProperties": false
-      },
-      "NutrientUnit": {
-        "type": "string",
-        "enum": [
-          "IU",
-          "g",
-          "kcal",
-          "mg",
-          "µg"
-        ]
-      },
-      "NonNegative": {
-        "type": "number",
-        "description": "a non-negative number",
-        "title": "nonNegative",
-        "minimum": 0
-      },
       "Rating": {
         "type": "object",
         "required": [
@@ -3158,6 +3936,18 @@
           }
         },
         "additionalProperties": false
+      },
+      "Positive": {
+        "type": "number",
+        "description": "a positive number",
+        "title": "positive",
+        "exclusiveMinimum": 0
+      },
+      "NonNegative": {
+        "type": "number",
+        "description": "a non-negative number",
+        "title": "nonNegative",
+        "minimum": 0
       },
       "Servings": {
         "type": "object",
@@ -3420,6 +4210,208 @@
           "inch"
         ]
       },
+      "RecipeNutrition": {
+        "type": "object",
+        "required": [
+          "incomplete",
+          "perRecipe"
+        ],
+        "properties": {
+          "incomplete": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nutrients that some ingredient had no figure for, so the amount given is a lower bound."
+          },
+          "per100g": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "calories": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "carbohydrates": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "cholesterol": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "energy": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fiber": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "micronutrients": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "description": "Every other nutrient, such as vitamins and minerals, keyed by its slug.",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NutrientValue"
+                }
+              },
+              "protein": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "salt": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "saturatedFat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sodium": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sugar": {
+                "$ref": "#/components/schemas/NutrientValue"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Per 100 g of the raw ingredients: the whole recipe divided by what its ingredients weigh before cooking. Cooking changes the weight, so cooked pasta or a roast weighs more or less than this assumes. Absent when the recipe's weight is not known."
+          },
+          "perRecipe": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "calories": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "carbohydrates": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "cholesterol": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "energy": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fiber": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "micronutrients": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "description": "Every other nutrient, such as vitamins and minerals, keyed by its slug.",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NutrientValue"
+                }
+              },
+              "protein": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "salt": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "saturatedFat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sodium": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sugar": {
+                "$ref": "#/components/schemas/NutrientValue"
+              }
+            },
+            "additionalProperties": false,
+            "description": "For the whole recipe, at `servings`. Scaling the recipe scales these."
+          },
+          "perServing": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "calories": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "carbohydrates": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "cholesterol": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "energy": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "fiber": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "micronutrients": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "description": "Every other nutrient, such as vitamins and minerals, keyed by its slug.",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NutrientValue"
+                }
+              },
+              "protein": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "salt": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "saturatedFat": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sodium": {
+                "$ref": "#/components/schemas/NutrientValue"
+              },
+              "sugar": {
+                "$ref": "#/components/schemas/NutrientValue"
+              }
+            },
+            "additionalProperties": false,
+            "description": "For one serving. What recipes are compared and filtered on; scaling the recipe leaves these alone. Absent when the recipe does not say how many servings it makes."
+          },
+          "servings": {
+            "type": "number",
+            "description": "The number of servings `perRecipe` is for."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Nutrition per serving, for the whole recipe and per 100 g of raw ingredients. Absent when no ingredient could be weighed. Source: Swedish Food Agency food database (CC BY 4.0) and USDA FoodData Central."
+      },
+      "NutrientValue": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/NutrientUnit"
+          },
+          "value": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NutrientUnit": {
+        "type": "string",
+        "enum": [
+          "IU",
+          "g",
+          "kJ",
+          "kcal",
+          "mg",
+          "µg"
+        ]
+      },
       "RecipeText": {
         "type": "object",
         "required": [
@@ -3527,9 +4519,6 @@
               "$ref": "#/components/schemas/NonEmptyTrimmedString"
             }
           },
-          "nutrition": {
-            "$ref": "#/components/schemas/Nutrition"
-          },
           "rating": {
             "$ref": "#/components/schemas/Rating"
           },
@@ -3581,6 +4570,9 @@
             "items": {
               "$ref": "#/components/schemas/RecipeIngredient"
             }
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/RecipeNutrition"
           },
           "tags": {
             "type": "array",
@@ -3666,9 +4658,6 @@
               "$ref": "#/components/schemas/NonEmptyTrimmedString"
             }
           },
-          "nutrition": {
-            "$ref": "#/components/schemas/Nutrition"
-          },
           "rating": {
             "$ref": "#/components/schemas/Rating"
           },
@@ -3720,6 +4709,9 @@
             "items": {
               "$ref": "#/components/schemas/RecipeIngredient"
             }
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/RecipeNutrition"
           },
           "tags": {
             "type": "array",
@@ -3774,32 +4766,6 @@
         },
         "additionalProperties": false
       },
-      "NutritionTotals": {
-        "type": "object",
-        "required": [
-          "basisServings",
-          "perRecipe",
-          "perServing",
-          "servings"
-        ],
-        "properties": {
-          "basisServings": {
-            "type": "number",
-            "description": "The serving count perRecipe was multiplied up from: the label's own basis when the recipe declares one — a recipe stored as serving 8 to 10 can carry a label worked out on 10, not the stored 8 — otherwise the serving count the recipe had before any scaling."
-          },
-          "perRecipe": {
-            "$ref": "#/components/schemas/Nutrition"
-          },
-          "perServing": {
-            "$ref": "#/components/schemas/Nutrition"
-          },
-          "servings": {
-            "type": "number"
-          }
-        },
-        "additionalProperties": false,
-        "description": "The same nutrition told twice: for one serving, which is what recipes are compared on, and for the whole recipe, which is what the cook is making. Present only when the recipe carries nutrition and says how many servings it makes. Scaling the recipe changes the whole-recipe figures and leaves the per-serving ones alone."
-      },
       "RecipeNotFoundError": {
         "type": "object",
         "required": [
@@ -3831,13 +4797,32 @@
         },
         "additionalProperties": false
       },
-      "SearchResult": {
+      "SimilarRecipe": {
         "type": "object",
         "required": [
           "id",
-          "score"
+          "instructions",
+          "language",
+          "media",
+          "times",
+          "title",
+          "categories",
+          "courses",
+          "createdAt",
+          "cuisines",
+          "groups",
+          "ingredients",
+          "tags",
+          "text",
+          "updatedAt",
+          "url",
+          "sharedIngredients",
+          "similarityScore"
         ],
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "author": {
             "$ref": "#/components/schemas/Author"
           },
@@ -3868,9 +4853,6 @@
             "items": {
               "$ref": "#/components/schemas/NonEmptyTrimmedString"
             }
-          },
-          "nutrition": {
-            "$ref": "#/components/schemas/Nutrition"
           },
           "rating": {
             "$ref": "#/components/schemas/Rating"
@@ -3923,6 +4905,138 @@
             "items": {
               "$ref": "#/components/schemas/RecipeIngredient"
             }
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/RecipeNutrition"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "techniques": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "$ref": "#/components/schemas/RecipeText"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sharedIngredients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ingredients this recipe shares with the one you asked about, as this recipe names them. Staples such as salt and oil, and optional lines, are left out."
+          },
+          "similarityScore": {
+            "type": "number",
+            "description": "How close this recipe is to the one you asked about, from 0 to 1, rounded to three decimals: mostly the meaning of the two recipes, then the ingredients they share, then cuisine, technique and time, and a little rating. Compare scores against each other rather than reading them as an absolute."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A recipe like the one you asked about, with how close it is and the ingredients the two share."
+      },
+      "SearchResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "score"
+        ],
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/Author"
+          },
+          "description": {
+            "$ref": "#/components/schemas/NonEmptyTrimmedString"
+          },
+          "dietary": {
+            "$ref": "#/components/schemas/Dietary"
+          },
+          "instructions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/RecipeInstruction"
+            }
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeMedia"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NonEmptyTrimmedString"
+            }
+          },
+          "rating": {
+            "$ref": "#/components/schemas/Rating"
+          },
+          "servings": {
+            "$ref": "#/components/schemas/Servings"
+          },
+          "times": {
+            "$ref": "#/components/schemas/RecipeTimes"
+          },
+          "title": {
+            "$ref": "#/components/schemas/NonEmptyTrimmedString"
+          },
+          "allergens": {
+            "$ref": "#/components/schemas/RecipeAllergens"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "cuisines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groups": {
+            "$ref": "#/components/schemas/RecipeGroups"
+          },
+          "ingredients": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/RecipeIngredient"
+            }
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/RecipeNutrition"
           },
           "tags": {
             "type": "array",
@@ -4011,44 +5125,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "Ingredient": {
-        "type": "object",
-        "required": [
-          "aliases",
-          "id",
-          "names",
-          "recipeCount"
-        ],
-        "properties": {
-          "aliases": {
-            "type": "object",
-            "required": [],
-            "properties": {},
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "id": {
-            "type": "string"
-          },
-          "names": {
-            "type": "object",
-            "required": [],
-            "properties": {},
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "recipeCount": {
-            "type": "number"
-          }
-        },
-        "additionalProperties": false,
-        "description": "A canonical ingredient. `names` holds the English name; `aliases` holds every spelling seen, per language."
       },
       "ResolvedIngredient": {
         "type": "object",
@@ -4399,6 +5475,25 @@
             "type": "string",
             "enum": [
               "daily_limit_reached"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MinuteLimitReachedErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "minute_limit_reached"
             ]
           },
           "message": {

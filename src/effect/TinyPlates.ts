@@ -3,7 +3,6 @@ import { HttpApiClient } from 'effect/http-api'
 import { HttpClient, HttpClientRequest } from 'effect/http'
 import { clientMessages } from '../core/errors.ts'
 import {
-  encodeIngredientListQuery,
   encodeIngredientNames,
   encodePairingQuery,
   encodePantryQuery,
@@ -12,10 +11,10 @@ import {
   encodeRecipeOptions,
   encodeSearchQuery,
   encodeShoppingList,
+  encodeSimilarQuery,
   encodeSubstitutionQuery,
 } from '../core/parameters.ts'
 import type {
-  IngredientListParameters,
   PairingParameters,
   PantryParameters,
   PopularParameters,
@@ -23,12 +22,12 @@ import type {
   RecipeOptions,
   SearchParameters,
   ShoppingListRecipe,
+  SimilarParameters,
 } from '../core/parameters.ts'
 import { TinyPlatesApi } from '../generated/api.ts'
 import type {
   HealthCheck200,
   IngredientsById200,
-  IngredientsList200,
   IngredientsPairings200,
   IngredientsResolve200,
   IngredientsVocabularies200,
@@ -40,6 +39,7 @@ import type {
   Recipe,
   RecipesById200,
   RecipesList200,
+  RecipesSimilar200,
   SearchSearch200,
   ShoppingListBuild200,
   StatusRead200,
@@ -76,7 +76,6 @@ export type TinyPlatesService = {
   }
   readonly ingredients: {
     readonly byId: (id: string) => Effect.Effect<IngredientsById200, CommonError | NotFoundError>
-    readonly list: (parameters?: IngredientListParameters) => Effect.Effect<IngredientsList200, CommonError | PlanRequiredError>
     readonly pairings: (id: string, parameters?: PairingParameters) => Effect.Effect<IngredientsPairings200, CommonError | NotFoundError>
     readonly resolve: (names: ReadonlyArray<string>) => Effect.Effect<IngredientsResolve200, CommonError>
     readonly vocabularies: () => Effect.Effect<IngredientsVocabularies200, CommonError>
@@ -92,6 +91,7 @@ export type TinyPlatesService = {
   readonly recipes: {
     readonly byId: (id: string, options?: RecipeOptions) => Effect.Effect<RecipesById200, CommonError | NotFoundError>
     readonly list: (filters?: RecipeFilters) => Effect.Effect<RecipesList200, CommonError | PlanRequiredError>
+    readonly similar: (id: string, parameters?: SimilarParameters) => Effect.Effect<RecipesSimilar200, CommonError | NotFoundError>
     readonly stream: (filters?: RecipeFilters) => Stream.Stream<Recipe, CommonError | PlanRequiredError>
   }
   readonly search: (parameters: SearchParameters) => Effect.Effect<SearchSearch200, CommonError>
@@ -187,9 +187,6 @@ const make = Effect.fnUntraced(function* (options: TinyPlatesOptions) {
       byId: (id) => {
         return run(api.ingredients.ingredientsById({ params: { id } }))
       },
-      list: (parameters) => {
-        return run(api.ingredients.ingredientsList({ query: encodeIngredientListQuery(parameters) }))
-      },
       pairings: (id, parameters) => {
         return run(api.ingredients.ingredientsPairings({ params: { id }, query: encodePairingQuery(parameters) }))
       },
@@ -226,6 +223,9 @@ const make = Effect.fnUntraced(function* (options: TinyPlatesOptions) {
       },
       list: (filters) => {
         return run(api.recipes.recipesList({ query: encodeRecipeFilters(filters) }))
+      },
+      similar: (id, parameters) => {
+        return run(api.recipes.recipesSimilar({ params: { id }, query: encodeSimilarQuery(parameters) }))
       },
       stream: (filters = {}) => {
         return streamPages(filters.offset ?? 0, (offset) => {
