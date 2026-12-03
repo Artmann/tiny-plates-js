@@ -5,11 +5,22 @@
   "keywords": [
     "api-client",
     "cli",
+    "command-line",
     "cooking",
     "effect",
+    "effect-ts",
+    "food",
     "ingredients",
+    "meal-planning",
+    "nutrition",
+    "pantry",
+    "recipe-api",
     "recipes",
-    "tiny-plates"
+    "sdk",
+    "shopping-list",
+    "terminal",
+    "tiny-plates",
+    "typescript"
   ],
   "homepage": "https://www.tinyplates.dev/docs",
   "bugs": {
