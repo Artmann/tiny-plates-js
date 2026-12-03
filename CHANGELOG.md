@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/Artmann/tiny-plates-js/compare/v1.0.0...v2.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* The API no longer has GET /ingredients, so ingredients.list() and the ingredients command are removed.
+
+### Features
+
+* Add nutrition filters and similar recipes ([4767817](https://github.com/Artmann/tiny-plates-js/commit/476781703c0d58060514cc9ae5b2b33547329570))
+
 ## 1.0.0 (2026-11-13)
 
 
